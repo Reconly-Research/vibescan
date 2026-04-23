@@ -1,0 +1,206 @@
+{
+  "metadata": {
+    "tool": "vibescan",
+    "version": "0.1.0",
+    "mode": "git",
+    "target": "testdata/tier3_fixture",
+    "scanned_at_utc": "2026-04-22T11:38:26Z",
+    "elapsed": "2.840375ms",
+    "output_directory": "/tmp/vs-git-sample/tier3_fixture"
+  },
+  "stats": {
+    "critical": 2,
+    "high": 11,
+    "medium": 1,
+    "low": 1,
+    "info": 0,
+    "files_scanned": 8,
+    "bytes_scanned": 4973
+  },
+  "findings": [
+    {
+      "id": "1ed6ba204d56",
+      "type": "misconfig",
+      "rule": "Firebase rule allows unauthenticated read+write (combined)",
+      "provider": "firebase",
+      "severity": "critical",
+      "source": "firestore.rules",
+      "evidence": "allow read, write: if true",
+      "location": "offset=106",
+      "context": "The combined allow read,write: if true rule grants full anonymous access. This is the literal output of `firebase init` test-mode rules.",
+      "found_at": "2026-04-22T11:38:26.18778Z"
+    },
+    {
+      "id": "f6d35e93f7b7",
+      "type": "misconfig",
+      "rule": "Firebase test-mode rule with explicit timestamp (check expiry)",
+      "provider": "firebase",
+      "severity": "critical",
+      "source": "firestore.rules",
+      "evidence": "request.time \u003c timestamp.date(2024, 1, 1)",
+      "location": "offset=352",
+      "context": "Test-mode rule expired on 2024-01-01. Behavior after expiry is implementation-defined — treat as wide-open.",
+      "found_at": "2026-04-22T11:38:26.187781Z"
+    },
+    {
+      "id": "d7d227f4a29e",
+      "type": "misconfig",
+      "rule": "Firebase test-mode rule with explicit timestamp (check expiry)",
+      "provider": "firebase",
+      "severity": "high",
+      "source": "firestore.rules",
+      "evidence": "request.time \u003c timestamp.date(2099, 12, 31)",
+      "location": "offset=512",
+      "context": "Test-mode rule currently valid until 2099-12-31. Replace with `request.auth != null` plus per-collection checks before then.",
+      "found_at": "2026-04-22T11:38:26.187781Z"
+    },
+    {
+      "id": "bf4624d6a46b",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "docker-compose.yml",
+      "evidence": "ADMIN_PASSWORD: \"password\"",
+      "location": "offset=260",
+      "context": "value=password — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.187491Z"
+    },
+    {
+      "id": "6e135cada3ed",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "docker-compose.yml",
+      "evidence": "POSTGRES_PASSWORD: \"admin\"",
+      "location": "offset=112",
+      "context": "value=admin — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.187491Z"
+    },
+    {
+      "id": "ffe9a22aaab9",
+      "type": "misconfig",
+      "rule": "CORS wildcard header value (JSON config: vercel.json / Netlify _headers JSON form)",
+      "provider": "cors",
+      "severity": "high",
+      "source": "config/vercel.json",
+      "evidence": "\"key\": \"Access-Control-Allow-Origin\", \"value\": \"*\"",
+      "location": "offset=77",
+      "context": "vercel.json headers{} entry pairs a header name with its value across two JSON fields — but the semantics are identical to setting Access-Control-Allow-Origin: * globally.",
+      "found_at": "2026-04-22T11:38:26.187273Z"
+    },
+    {
+      "id": "67452d3c6eb3",
+      "type": "misconfig",
+      "rule": "CORS wildcard in Express/Koa cors() options",
+      "provider": "cors",
+      "severity": "high",
+      "source": "server/cors.js",
+      "evidence": "cors({ origin: '*'",
+      "location": "offset=199",
+      "context": "cors({origin:'*'}) disables Same-Origin Policy protections. Combined with cookie-based auth this allows cross-site request forgery from any origin.",
+      "found_at": "2026-04-22T11:38:26.188043Z"
+    },
+    {
+      "id": "40c99a8ef3f8",
+      "type": "misconfig",
+      "rule": "CORS wildcard in Go/Python/Node app code (setHeader)",
+      "provider": "cors",
+      "severity": "high",
+      "source": "server/cors.js",
+      "evidence": "setHeader('Access-Control-Allow-Origin', '*'",
+      "location": "offset=350",
+      "context": "Hard-coding '*' for Access-Control-Allow-Origin in application code circumvents any platform-level allow-lists. Echo the request Origin against an allow-list instead.",
+      "found_at": "2026-04-22T11:38:26.188044Z"
+    },
+    {
+      "id": "59da69b939c6",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "src/seed.ts",
+      "evidence": "db_password: \"123456\"",
+      "location": "offset=63",
+      "context": "value=123456 — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.188303Z"
+    },
+    {
+      "id": "74c39ca9d888",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "src/seed.ts",
+      "evidence": "redis_password: \"changeme\"",
+      "location": "offset=127",
+      "context": "value=changeme — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.188303Z"
+    },
+    {
+      "id": "90dbfec0e493",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "src/seed.ts",
+      "evidence": "admin_password: \"hunter2\"",
+      "location": "offset=191",
+      "context": "value=hunter2 — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.188304Z"
+    },
+    {
+      "id": "3ec2629836ff",
+      "type": "secret",
+      "rule": "Hardcoded default/weak password",
+      "provider": "weak-creds",
+      "severity": "high",
+      "source": "src/seed.ts",
+      "evidence": "adminPassword: \"admin123\"",
+      "location": "offset=336",
+      "context": "value=admin123 — A credential field is assigned a value from the universal weak-password list. Even in docker-compose or seed scripts these values make their way into running services.",
+      "found_at": "2026-04-22T11:38:26.188304Z"
+    },
+    {
+      "id": "1e5e988a8a2a",
+      "type": "misconfig",
+      "rule": ".gitignore is missing required entries",
+      "provider": "gitignore",
+      "severity": "high",
+      "source": ".gitignore",
+      "evidence": ".env files (.env, .env.local, .env.production, etc.); Firebase / GCP service account JSONs; TLS/SSH private keys (*.pem, *.key); AWS credentials file (~/.aws/c…",
+      "location": "repo-root",
+      "context": "Missing: .env files (.env, .env.local, .env.production, etc.); Firebase / GCP service account JSONs; TLS/SSH private keys (*.pem, *.key); AWS credentials file (~/.aws/credentials-style); SQLite dev DBs (often contain real user data in vibe-coded apps). Add these patterns before the next commit or a secret will ship on first push. AI assistants routinely create files that match these patterns (service account JSON, .env.local with service_role keys, *.pem).",
+      "found_at": "2026-04-22T11:38:26.189519Z"
+    },
+    {
+      "id": "8a92ae08bbb9",
+      "type": "anti_pattern",
+      "rule": "Firebase getDownloadURL() bypasses Storage security rules",
+      "provider": "firebase",
+      "severity": "medium",
+      "source": "src/upload.ts",
+      "evidence": "getDownloadURL(",
+      "location": "offset=441",
+      "context": "getDownloadURL() returns a permanent public URL with a baked-in access token that works for anyone, forever, regardless of your Storage rules. For sensitive assets, use time-limited signed URLs generated server-side via Cloud Functions.",
+      "found_at": "2026-04-22T11:38:26.188658Z"
+    },
+    {
+      "id": "d36ee80028b4",
+      "type": "sensitive_file",
+      "rule": "Vercel config",
+      "severity": "low",
+      "source": "config/vercel.json",
+      "evidence": "vercel.json",
+      "context": "Vercel project config (env / build values may inline secrets)",
+      "found_at": "2026-04-22T11:38:26.187229Z"
+    }
+  ],
+  "providers_seen": [
+    "cors",
+    "weak-creds",
+    "firebase",
+    "gitignore"
+  ]
+}
